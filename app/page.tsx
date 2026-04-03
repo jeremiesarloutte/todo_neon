@@ -1,18 +1,10 @@
+
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
+import { createPost } from './api/todos/route'
+import FormList from './components/Form'
 
-async function createTodo(formData: FormData) {
-  'use server'
 
-  const title = String(formData.get('title') ?? '').trim()
-  if (!title) return
-
-  await prisma.todo.create({
-    data: { title },
-  })
-
-  revalidatePath('/')
-}
 
 async function deleteTodo(formData: FormData) {
   'use server'
@@ -36,15 +28,7 @@ export default async function Home() {
     <main className="mx-auto max-w-2xl p-8">
       <h1 className="mb-6 text-3xl font-bold">To Do List</h1>
 
-      <form action={createTodo} className="mb-8 flex gap-3">
-        <input
-          name="title"
-          type="text"
-          placeholder="Ajouter une tâche"
-          className="flex-1 rounded border px-3 py-2"
-        />
-        <button className="rounded border px-4 py-2">Ajouter</button>
-      </form>
+      <FormList createPost={createPost} />
 
       <ul className="space-y-3">
         {todos.map((todo) => (
@@ -52,7 +36,7 @@ export default async function Home() {
             key={todo.id}
             className="flex items-center justify-between rounded border p-3"
           >
-            <span>{todo.title}</span>
+            <span>{todo.id} - {todo.title}</span>
 
             <form action={deleteTodo}>
               <input type="hidden" name="id" value={todo.id} />
